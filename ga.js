@@ -169,7 +169,7 @@ function Fitness(individual, task, mood) {
     let endTime = individual.end;
     let duration = endTime - startTime;
 
-    if (duration <= 0) return -Infinity;
+    if (duration <= 0) return Number.NEGATIVE_INFINITY;
 
     let P = Number(task.priority);
     let T = Number(task.tedium);
@@ -182,14 +182,14 @@ function Fitness(individual, task, mood) {
     let deadlineSlot = D * slotsPerDay;
 
     if (endTime > deadlineSlot) {
-        return -Infinity;
+        return Number.NEGATIVE_INFINITY;
     }
 
     for (let slot = startTime; slot < endTime; slot++) {
         let dailySlot = slot % slotsPerDay;
 
         if (sleepSlots.includes(dailySlot) || workSlots.includes(dailySlot) || takenSlots.includes(slot)) {
-            return -Infinity;
+            return Number.NEGATIVE_INFINITY;
         }
 
         // SOFT CONSTRAINT (chronotype)
@@ -529,7 +529,7 @@ async function Run(tasks) {
         return (prev.fitness > current.fitness) ? prev : current;
         });
 
-        if (best.fitness === -Infinity) {
+        if (best.fitness === Number.NEGATIVE_INFINITY) {
             console.log("No valid schedule found for task: " + task.name);
             continue;
         }
