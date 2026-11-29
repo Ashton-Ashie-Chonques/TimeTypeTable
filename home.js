@@ -718,7 +718,7 @@ generateTasksButton.addEventListener(
               <div class="task-name-group">
 
                 <label for="taskName${i}">
-                   Task Name
+                   Task Name  <span class="questionnaire-required">*</span>
                </label>
 
            <input
@@ -736,7 +736,7 @@ generateTasksButton.addEventListener(
         <div class="task-detail-group">
 
             <label for="taskPriority${i}">
-                Priority
+                Priority <span class="questionnaire-required">*</span>
             </label>
 
             <input
@@ -754,7 +754,7 @@ generateTasksButton.addEventListener(
         <div class="task-detail-group">
 
             <label for="taskTedium${i}">
-                Tedium
+                Tedium <span class="questionnaire-required">*</span>
             </label>
 
             <input
@@ -772,7 +772,7 @@ generateTasksButton.addEventListener(
         <div class="task-detail-group">
 
             <label for="taskDeadline${i}">
-                Deadline
+                Deadline <span class="questionnaire-required">*</span>
             </label>
 
             <input
