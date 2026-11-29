@@ -1172,3 +1172,7 @@ p {
     font: 1.1rem 'Open Sans', sans-serif;
     color: #1853a0
 }
+
+.questionnaire-required {
+    color: rgb(rgb(219, 55, 45));
+}
