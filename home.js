@@ -598,11 +598,11 @@ const monthYear =
                     MSFsc = MSF;
                 } else {
                     MSFsc = MSF - (SDF - SDW)/2;
-                    if (MSFsc < MSFbig) { // if overall weekly sleep duration is less than sleep duration on free days
-                        chronotype = 1;
-                    } else {
-                        chronotype = 0;
-                    }
+                }
+                if (MSFsc < MSFbig) { // if overall weekly sleep duration is less than sleep duration on free days
+                    chronotype = 1;
+                } else {
+                    chronotype = 0;
                 }
 
                 /* for sleep slots and work slots */
