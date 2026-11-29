@@ -30,7 +30,7 @@ function Sample(arr, size) {
 
 // Variable initialization
 let populationSize = 52;
-let generations = 10;
+let generations = 50;
 let tournamentSize = 4;
 let mutationRate = 0.05;
 
@@ -542,7 +542,7 @@ async function Run(tasks) {
 
         schedule.push(element);
 
-        // AddTakenSlot([best.start, best.end]);
+        AddTakenSlot([best.start, best.end]);
     }
 
     /* Convert minutes to actual date&time */
