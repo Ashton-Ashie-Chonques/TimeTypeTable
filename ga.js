@@ -30,9 +30,9 @@ function Sample(arr, size) {
 
 // Variable initialization
 let populationSize = 52;
-let generations = 50;
+let generations = 60;
 let tournamentSize = 4;
-let mutationRate = 0.05;
+let mutationRate = 0.003;
 
 let slotsPerDay = 1440;
 let days = 30;
@@ -420,10 +420,10 @@ async function Run(tasks) {
         }
     }
 
-    let sb = parseInt(plannerData.sleepBegin.slice(0, 2)) * 60 + parseInt(plannerData.sleepBegin.slice(3, 5) - (dateToday.getTimezoneOffset()));
-    let se = parseInt(plannerData.sleepEnd.slice(0, 2)) * 60 + parseInt(plannerData.sleepEnd.slice(3, 5) - (dateToday.getTimezoneOffset()));
-    let wb = parseInt(plannerData.workBegin.slice(0, 2)) * 60 + parseInt(plannerData.workBegin.slice(3, 5) - (dateToday.getTimezoneOffset()));
-    let we = parseInt(plannerData.workEnd.slice(0, 2)) * 60 + parseInt(plannerData.workEnd.slice(3, 5) - (dateToday.getTimezoneOffset()));
+    let sb = parseInt(plannerData.sleepBegin.slice(0, 2)) * 60 + parseInt(plannerData.sleepBegin.slice(3, 5));
+    let se = parseInt(plannerData.sleepEnd.slice(0, 2)) * 60 + parseInt(plannerData.sleepEnd.slice(3, 5));
+    let wb = parseInt(plannerData.workBegin.slice(0, 2)) * 60 + parseInt(plannerData.workBegin.slice(3, 5));
+    let we = parseInt(plannerData.workEnd.slice(0, 2)) * 60 + parseInt(plannerData.workEnd.slice(3, 5));
 
     console.log("sb: " + sb + "; se: " + se + "; wb: " + wb + "; we: " + we);
 
