@@ -41,8 +41,9 @@
     }
 
     #currentTasks {
-        min-height: 16vh;
-        max-height: 16vh;
+        min-height: 20vh;
+        max-height: 20vh;
+        overflow-y: auto;
     }
     
     .buttons {

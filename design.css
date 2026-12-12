@@ -1176,3 +1176,69 @@ p {
 .questionnaire-required {
     color: rgb(219, 55, 45);
 }
+
+/* UPCOMING TASKS */
+
+.upcoming-title {
+    margin: 2vh 0;
+    font-family: 'Roboto', serif;
+    font-size: 1.5rem;
+    font-weight: bolder;
+    color: #1F4E8C;
+}
+
+.upcoming-list {
+    list-style: none;
+    margin: 0;
+    padding: 0 0 1vh;
+}
+
+.upcoming-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 0.5rem;
+    padding: 0.6rem 0.8rem;
+    background-color: #ffffff;
+    border-radius: 8px;
+    font-family: 'Open Sans', 'Montserrat', sans-serif;
+}
+
+.upcoming-name {
+    flex: 1;
+    min-width: 0;
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: black;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.upcoming-due {
+    text-align: right;
+    font-size: 0.95rem;
+    white-space: nowrap;
+}
+
+.upcoming-due small {
+    display: block;
+    opacity: 0.8;
+}
+
+.upcoming-due.urgent {
+    color: #B3261E;
+    font-weight: 700;
+}
+
+.upcoming-empty {
+    text-align: left;
+    font-size: 1.1rem;
+}
+
+#currentTasks {
+    min-height: 26vh;
+    max-height: 26vh;
+    overflow-y: auto;
+}

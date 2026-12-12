@@ -19,6 +19,7 @@ const monthYear =
 
             
             let numberOfElements = 0;
+            renderUpcomingTasks();
 
             const year =
                 currentDate.getFullYear();
@@ -267,6 +268,92 @@ const monthYear =
             }
 
         }
+
+        /* FOR THE UPCOMING TASKS */
+        function renderUpcomingTasks() {
+        const box = document.getElementById("currentTasks");
+        if (!box) return;
+
+        const slots =
+            (typeof plannerData !== "undefined" && plannerData.timeslots)
+                ? Object.values(plannerData.timeslots)
+                : [];
+
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+
+        const unique = new Map();
+        slots.forEach(function (slot) {
+            const deadlineText = String(slot.task.deadline).slice(0, 10);
+            const key = slot.task.name + "|" + deadlineText;
+            if (!unique.has(key)) {
+                unique.set(key, { name: slot.task.name, deadlineText: deadlineText });
+            }
+        });
+
+        const upcoming = [];
+        unique.forEach(function (item) {
+            const date = new Date(item.deadlineText + "T00:00:00");
+            if (isNaN(date)) return;
+            const daysLeft = Math.round((date - today) / (1000 * 60 * 60 * 24));
+            if (daysLeft < 0) return;  
+            upcoming.push({ name: item.name, date: date, daysLeft: daysLeft });
+        });
+
+        /* Nearest deadline first */
+        upcoming.sort(function (a, b) {
+            return a.date - b.date || String(a.name).localeCompare(String(b.name));
+        });
+
+        box.innerHTML = "";
+
+        if (upcoming.length === 0) {
+            const empty = document.createElement("p");
+            empty.className = "upcoming-empty";
+            empty.textContent = "No upcoming tasks yet. Click \"Add Task\" to get started.";
+            box.appendChild(empty);
+            return;
+        }
+
+        const title = document.createElement("div");
+        title.className = "upcoming-title";
+        title.textContent = "UPCOMING DEADLINES";
+        box.appendChild(title);
+
+        const list = document.createElement("ul");
+        list.className = "upcoming-list";
+
+        upcoming.forEach(function (task) {
+            const li = document.createElement("li");
+            li.className = "upcoming-item";
+
+            const nameEl = document.createElement("span");
+            nameEl.className = "upcoming-name";
+            nameEl.textContent = task.name;
+
+            let dueText;
+            if (task.daysLeft === 0) dueText = "Due today";
+            else if (task.daysLeft === 1) dueText = "Due tomorrow";
+            else dueText = task.daysLeft + " days left";
+
+            const dueEl = document.createElement("span");
+            dueEl.className = "upcoming-due" + (task.daysLeft <= 3 ? " urgent" : "");
+            dueEl.textContent = dueText;
+
+            const dateEl = document.createElement("small");
+            dateEl.textContent = task.date.toLocaleDateString("default", {
+                month: "short", day: "numeric", year: "numeric"
+            });
+            dueEl.appendChild(dateEl);
+
+            li.appendChild(nameEl);
+            li.appendChild(dueEl);
+            list.appendChild(li);
+        });
+
+        box.appendChild(list);
+    }
+
 
         prevMonth.addEventListener(
             "click",
@@ -718,15 +805,14 @@ generateTasksButton.addEventListener(
               <div class="task-name-group">
 
                 <label for="taskName${i}">
-                   Task Name  <span class="questionnaire-required">*</span>
+                   Task Name  (optional)
                </label>
 
            <input
               type="text"
                id="taskName${i}"
                name="taskName${i}"
-               placeholder="Enter task name"
-               required>
+               placeholder="Enter task name">
 
     </div>
 
@@ -835,6 +921,30 @@ taskForm.addEventListener(
         const numberOfTasks =
             parseInt(numTasks.value);
 
+                const usedNames = new Set();
+
+        if (typeof plannerData !== "undefined" && plannerData.timeslots) {
+            Object.values(plannerData.timeslots).forEach(function (slot) {
+                usedNames.add(String(slot.task.name).toLowerCase());
+            });
+        }
+
+        for (let i = 1; i <= numberOfTasks; i++) {
+            const typed = document.getElementById(`taskName${i}`).value.trim();
+            if (typed !== "") {
+                usedNames.add(typed.toLowerCase());
+            }
+        }
+
+        let nextDefaultNumber = 1;
+        function nextDefaultName() {
+            while (usedNames.has(`task ${nextDefaultNumber}`)) {
+                nextDefaultNumber++;
+            }
+            const newName = `Task ${nextDefaultNumber}`;
+            usedNames.add(newName.toLowerCase());
+            return newName;
+        }
 
         const tasks = [];
 
@@ -845,11 +955,15 @@ taskForm.addEventListener(
             i++
         ) {
 
-            const name =
+            let name =
                 document
                     .getElementById(`taskName${i}`)
                     .value
                     .trim();
+
+            if (name === "") {
+                name = nextDefaultName();
+            }
 
 
             const priority =
@@ -892,7 +1006,7 @@ taskForm.addEventListener(
 
 
             if (
-                name === "" ||
+                /*name === "" ||*/
                 priority < 1 ||
                 priority > 10 ||
                 tedium < 1 ||
