@@ -1,0 +1,157 @@
+const CLIENT_ID = '438047765013-5icu72bkgeucjrqk524s9s5k8mh836mr.apps.googleusercontent.com';
+const FILE_NAME = 'chronotype_data.json';
+const SCOPE = 'https://www.googleapis.com/auth/drive.file';
+
+// change to appropriate buttons
+const backupBtn = document.getElementById('backupBtn');
+const restoreBtn = document.getElementById('restoreBtn');
+const statusText = document.getElementById('statusText');
+
+let tokenClient = null;
+let pendingAction = null;
+
+function setStatus(message) {
+    statusText.textContent = message;
+    statusText.hidden = !message;
+}
+
+function setBusy(isBusy) {
+    backupBtn.disabled = isBusy;
+    restoreBtn.disabled = isBusy;
+}
+
+function initClient() {
+    if (!CLIENT_ID || !window.google?.accounts?.oauth2 || tokenClient) return;
+
+    tokenClient = window.google.accounts.oauth2.initTokenClient({
+        client_id: CLIENT_ID,
+        scope: SCOPE,
+        callback: async (res) => {
+            if (res.error || !res.access_token) {
+                setStatus(`Auth failed: ${res.error || 'No access token'}`);
+                setBusy(false);
+                return;
+            }
+
+            const action = pendingAction;
+            pendingAction = null;
+
+            if (action) {
+                try {
+                    await action(res.access_token);
+                } catch (err) {
+                    setStatus(err instanceof Error ? err.message : 'Drive operation failed');
+                } finally {
+                    setBusy(false);
+                }
+            }
+        },
+    });
+}
+
+function runWithDriveToken(action) {
+    initClient();
+    if (!tokenClient) {
+        setStatus('Google sign-in script not ready yet.');
+        return;
+    }
+
+    setBusy(true);
+    setStatus('Waiting for Google Drive permission...');
+    pendingAction = action;
+    tokenClient.requestAccessToken({ prompt: '' });
+}
+
+async function findBackupFileId(token) {
+    const q = encodeURIComponent(`name = '${FILE_NAME}' and trashed = false`);
+    const res = await fetch(
+        `https://www.googleapis.com/drive/v3/files?q=${q}&fields=files(id,name)&spaces=drive`,
+        { headers: { Authorization: `Bearer ${token}` } }
+    );
+
+    if (!res.ok) throw new Error('Failed to search Google Drive');
+    const data = await res.json();
+    return data.files?.[0]?.id ?? null;
+}
+
+function handleBackup() {
+    runWithDriveToken(async (token) => {
+        setStatus('Saving backup to Google Drive...');
+        const payload = JSON.stringify({
+            savedAt: new Date().toISOString(),
+            // Replace with your app's actual save state:
+            progress: { level: 1, coins: 100 },
+        });
+
+        const existingId = await findBackupFileId(token);
+
+        if (existingId) {
+            const res = await fetch(
+                `https://www.googleapis.com/upload/drive/v3/files/${existingId}?uploadType=media`,
+                {
+                    method: 'PATCH',
+                    headers: {
+                        Authorization: `Bearer ${token}`,
+                        'Content-Type': 'application/json',
+                    },
+                    body: payload,
+                }
+            );
+            if (!res.ok) throw new Error('Failed to update backup file');
+        } else {
+            const boundary = '-------314159265358979323846';
+            const metadata = JSON.stringify({
+                name: FILE_NAME,
+                mimeType: 'application/json',
+            });
+            const multipartBody =
+                `--${boundary}\r\n` +
+                `Content-Type: application/json; charset=UTF-8\r\n\r\n` +
+                `${metadata}\r\n` +
+                `--${boundary}\r\n` +
+                `Content-Type: application/json\r\n\r\n` +
+                `${payload}\r\n` +
+                `--${boundary}--`;
+
+            const res = await fetch(
+                'https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart',
+                {
+                    method: 'POST',
+                    headers: {
+                        Authorization: `Bearer ${token}`,
+                        'Content-Type': `multipart/related; boundary=${boundary}`,
+                    },
+                    body: multipartBody,
+                }
+            );
+            if (!res.ok) throw new Error('Failed to create backup file');
+        }
+
+        setStatus('Backup saved to Google Drive.');
+    });
+}
+
+function handleRestore() {
+    runWithDriveToken(async (token) => {
+        setStatus('Looking for backup in Google Drive...');
+        const fileId = await findBackupFileId(token);
+        if (!fileId) {
+            setStatus('No backup file found in Google Drive.');
+            return;
+        }
+
+        const res = await fetch(
+            `https://www.googleapis.com/drive/v3/files/${fileId}?alt=media`,
+            { headers: { Authorization: `Bearer ${token}` } }
+        );
+        if (!res.ok) throw new Error('Failed to download backup file');
+
+        const restoredData = await res.json();
+        console.log('Restored save data:', restoredData);
+        setStatus(`Restored backup saved at ${restoredData.savedAt ?? 'unknown time'}.`);
+    });
+}
+
+window.addEventListener('load', initClient);
+backupBtn.addEventListener('click', handleBackup);
+restoreBtn.addEventListener('click', handleRestore);
