@@ -3,20 +3,24 @@ const FILE_NAME = 'chronotype_data.json';
 const SCOPE = 'https://www.googleapis.com/auth/drive.file';
 
 // change to appropriate buttons
-const backupBtn = document.getElementById('backupBtn');
+const firstLoadButton = document.getElementById('firstLoadButton');
+const loadButton = document.getElementById('loadButton');
 const restoreBtn = document.getElementById('restoreBtn');
 const statusText = document.getElementById('statusText');
 
 let tokenClient = null;
 let pendingAction = null;
 
+/*
 function setStatus(message) {
     statusText.textContent = message;
     statusText.hidden = !message;
 }
+*/
 
 function setBusy(isBusy) {
-    backupBtn.disabled = isBusy;
+    firstLoadButton.disabled = isBusy;
+    loadButton.disabled = isBusy;
     restoreBtn.disabled = isBusy;
 }
 
@@ -28,7 +32,7 @@ function initClient() {
         scope: SCOPE,
         callback: async (res) => {
             if (res.error || !res.access_token) {
-                setStatus(`Auth failed: ${res.error || 'No access token'}`);
+                // setStatus(`Auth failed: ${res.error || 'No access token'}`);
                 setBusy(false);
                 return;
             }
@@ -40,7 +44,7 @@ function initClient() {
                 try {
                     await action(res.access_token);
                 } catch (err) {
-                    setStatus(err instanceof Error ? err.message : 'Drive operation failed');
+                    // setStatus(err instanceof Error ? err.message : 'Drive operation failed');
                 } finally {
                     setBusy(false);
                 }
@@ -52,12 +56,12 @@ function initClient() {
 function runWithDriveToken(action) {
     initClient();
     if (!tokenClient) {
-        setStatus('Google sign-in script not ready yet.');
+        // setStatus('Google sign-in script not ready yet.');
         return;
     }
 
     setBusy(true);
-    setStatus('Waiting for Google Drive permission...');
+    // setStatus('Waiting for Google Drive permission...');
     pendingAction = action;
     tokenClient.requestAccessToken({ prompt: '' });
 }
@@ -76,7 +80,7 @@ async function findBackupFileId(token) {
 
 function handleBackup() {
     runWithDriveToken(async (token) => {
-        setStatus('Saving backup to Google Drive...');
+        // setStatus('Saving backup to Google Drive...');
         const payload = JSON.stringify({
             savedAt: new Date().toISOString(),
             // Replace with your app's actual save state:
@@ -127,16 +131,16 @@ function handleBackup() {
             if (!res.ok) throw new Error('Failed to create backup file');
         }
 
-        setStatus('Backup saved to Google Drive.');
+        // setStatus('Backup saved to Google Drive.');
     });
 }
 
 function handleRestore() {
     runWithDriveToken(async (token) => {
-        setStatus('Looking for backup in Google Drive...');
+        // setStatus('Looking for backup in Google Drive...');
         const fileId = await findBackupFileId(token);
         if (!fileId) {
-            setStatus('No backup file found in Google Drive.');
+            // setStatus('No backup file found in Google Drive.');
             return;
         }
 
@@ -148,10 +152,11 @@ function handleRestore() {
 
         const restoredData = await res.json();
         console.log('Restored save data:', restoredData);
-        setStatus(`Restored backup saved at ${restoredData.savedAt ?? 'unknown time'}.`);
+        // setStatus(`Restored backup saved at ${restoredData.savedAt ?? 'unknown time'}.`);
     });
 }
 
 window.addEventListener('load', initClient);
-backupBtn.addEventListener('click', handleBackup);
+firstLoadButton.addEventListener('click', handleBackup);
+loadButton.addEventListener('click', handleBackup);
 restoreBtn.addEventListener('click', handleRestore);
