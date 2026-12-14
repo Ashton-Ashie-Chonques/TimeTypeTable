@@ -632,7 +632,7 @@ const monthYear =
 
 
 
-        /* First load */
+        /* First load 
 
         firstLoadButton.addEventListener(
             "click",
@@ -643,6 +643,7 @@ const monthYear =
                     .click();
             }
         );
+        */
 
         /* TASK PAGE*/
 

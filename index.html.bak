@@ -50,7 +50,8 @@
 
                 <button
                     id="firstLoadButton"
-                    class="first-load-button">
+                    class="first-load-button"
+                    onclick=createPicker()>
                     No, I have a JSON File
                 </button>
 
@@ -408,7 +409,7 @@
                 <button
                     id="loadButton"
                     class="loadbutton"
-                    onclick="document.getElementById('loadFunction').click();">
+                    onclick=createPicker()>
                     <!-- FOR THE ICON NG LOAD (parang folder) -->
                     <i class="fa-regular fa-folder"></i>
                     <span class="btn-text">
@@ -524,6 +525,84 @@
                 console.error("NLP failed to initialise");
             }
         });
+    </script>
+
+    <!-- Google Picker API -->
+    <script async defer src="https://apis.google.com/js/api.js" onload="onApiLoad()"></script>
+    <script async defer src="https://accounts.google.com/gsi/client" onload="gisLoaded()"></script>
+    <script>
+        let tokenClient;
+        let accessToken = null;
+        let pickerInited = false;
+        let gisInited = false;
+
+        // Use the API Loader script to load google.picker.
+        function onApiLoad() {
+            gapi.load('picker', onPickerApiLoad);
+        }
+
+        function onPickerApiLoad() {
+            pickerInited = true;
+        }
+
+        function gisLoaded() {
+            // Replace with your client ID and required scopes.
+            tokenClient = google.accounts.oauth2.initTokenClient({
+                client_id: '438047765013-5icu72bkgeucjrqk524s9s5k8mh836mr.apps.googleusercontent.com',
+                scope: 'https://www.googleapis.com/auth/drive.file https://www.googleapis.com/auth/drive.readonly',
+                callback: '', // defined later
+            });
+            gisInited = true;
+        }
+
+        // Create and render a Google Picker object for selecting from Drive.
+        function createPicker() {
+            const showPicker = () => {
+            // Replace with your API key and App ID.
+            const picker = new google.picker.PickerBuilder()
+                .addView(google.picker.ViewId.DOCS)
+                .enableFeature(google.picker.Feature.MINE_ONLY)
+                .disableFeature(google.picker.Feature.MULTISELECT_ENABLED)
+                .setOAuthToken(accessToken)
+                .setDeveloperKey(process.env.API_KEY)
+                .setCallback(pickerCallback)
+                .setAppId(438047765013)
+                .build();
+            picker.setVisible(true);
+            }
+
+            // Request an access token.
+            tokenClient.callback = async (response) => {
+            if (response.error !== undefined) {
+                throw (response);
+            }
+            accessToken = response.access_token;
+            showPicker();
+            };
+
+            if (accessToken === null) {
+            // Prompt the user to select a Google Account and ask for consent to share their data
+            // when establishing a new session.
+                tokenClient.requestAccessToken({prompt: 'consent'});
+            } else {
+            // Skip display of account chooser and consent dialog for an existing session.
+                tokenClient.requestAccessToken({prompt: ''});
+            }
+        }
+
+        // A callback implementation.
+        function pickerCallback(data) {
+            let url = 'nothing';
+            if (data[google.picker.Response.ACTION] == google.picker.Action.PICKED) {
+                const doc = data[google.picker.Response.DOCUMENTS][0];
+                url = doc[google.picker.Document.URL];
+            }
+            /* This is where the file retrieval should be implemented
+
+            const message = `You picked: ${url}`;
+            document.getElementById('result').textContent = message;
+            */
+        }
     </script>
 
 </body>
