@@ -1,3 +1,27 @@
+let plannerData = {
+    name: "",
+    chronotype: "",
+    sleepBegin: "",
+    sleepEnd: "",
+    workBegin: "",
+    workEnd: "",
+    timeslots: []
+};
+
+function initializePlannerData(name, chronotype, sleepBegin, sleepEnd, workBegin, workEnd) {
+
+    plannerData = {
+        name: name,
+        chronotype: chronotype,
+        sleepBegin: sleepBegin,
+        sleepEnd: sleepEnd,
+        workBegin: workBegin,
+        workEnd: workEnd,
+        timeslots: []
+    };
+
+}
+
 const CLIENT_ID = '438047765013-5icu72bkgeucjrqk524s9s5k8mh836mr.apps.googleusercontent.com';
 const FILE_NAME = 'chronotype_data.json';
 const SCOPE = 'https://www.googleapis.com/auth/drive.file';
@@ -81,11 +105,11 @@ async function findBackupFileId(token) {
 function handleBackup() {
     runWithDriveToken(async (token) => {
         // setStatus('Saving backup to Google Drive...');
-        const payload = JSON.stringify({
-            savedAt: new Date().toISOString(),
-            // Replace with your app's actual save state:
-            progress: { level: 1, coins: 100 },
-        });
+        const payload = JSON.stringify(
+            plannerData,
+            null,
+            4
+        );
 
         const existingId = await findBackupFileId(token);
 
@@ -150,11 +174,56 @@ function handleRestore() {
         );
         if (!res.ok) throw new Error('Failed to download backup file');
 
-        const restoredData = await res.json();
-        console.log('Restored save data:', restoredData);
-        // setStatus(`Restored backup saved at ${restoredData.savedAt ?? 'unknown time'}.`);
-    });
-}
+        const restoredData = await res.json(); 
+        try {
+
+            plannerData = restoredData;
+
+            if (
+                !Array.isArray(
+                    plannerData.timeslots
+                )
+            ) {
+                plannerData.timeslots = [];
+            }
+
+            if (
+                plannerData.name
+            ) {
+                document.getElementById(
+                        "homeHeading"
+                    )
+                    .textContent = `Welcome, ${plannerData.name}!`;
+            }
+
+            document.getElementById(
+                    "firstTimeScreen"
+                )
+                .style.display = "none";
+
+            document.getElementById(
+                    "questionnaireScreen"
+                )
+                .style.display = "none";
+
+            document.getElementById(
+                    "homeScreen"
+                )
+                .style.display = "flex";
+
+            document.getElementById("topbar").style.display = "flex";
+
+            renderCalendar();
+
+        } catch (error) {
+            alert(
+                "Invalid JSON file."
+            );
+            console.error(error);
+        }
+    }
+)};
+
 
 window.addEventListener('load', initClient);
 firstLoadButton.addEventListener('click', handleBackup);
