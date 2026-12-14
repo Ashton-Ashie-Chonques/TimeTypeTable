@@ -483,6 +483,7 @@ const monthYear =
         "click",
          function () {
 
+        questionnaireForm.classList.remove("was-submitted");   // ADD
         questionnaireScreen.style.display =
             "none";
 
@@ -516,6 +517,7 @@ const monthYear =
             function (event) {
 
                 event.preventDefault();
+                questionnaireForm.classList.add("was-submitted");   // ADD
 
                 const name =
                     nameInput.value.trim();
@@ -814,6 +816,7 @@ backToQuestionnaireButton.addEventListener(
     "click",
     function () {
         taskForm.reset();
+        taskForm.classList.remove("was-submitted");   // ADD
         taskFields.innerHTML = "";
         generateTasksButton.style.display = "block";
         submitTasksButton.style.display = "none";
@@ -830,6 +833,7 @@ taskForm.addEventListener(
     function (event) {
 
         event.preventDefault();
+        taskForm.classList.add("was-submitted");   // ADD
 
 
         const numberOfTasks =
@@ -886,13 +890,15 @@ taskForm.addEventListener(
             );
 
             if (deadlineDays < 1 || deadlineDays > 365) {
-                alert("Deadline must be between 1 and " + days + " days from today.");
+                alert("Deadline must be between 1 and 365 days from today.");
                 return;
             }
 
 
             if (
                 name === "" ||
+                isNaN(priority) ||      // ADD
+                isNaN(tedium) ||        // ADD
                 priority < 1 ||
                 priority > 10 ||
                 tedium < 1 ||
@@ -948,6 +954,7 @@ taskForm.addEventListener(
             homeScreen.style.display = "flex";
             renderCalendar();
             taskForm.reset();
+            taskForm.classList.remove("was-submitted");
             taskFields.innerHTML = "";
             generateTasksButton.style.display = "block";
             submitTasksButton.style.display = "none";

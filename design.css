@@ -1176,3 +1176,9 @@ p {
 .questionnaire-required {
     color: rgb(219, 55, 45);
 }
+
+form.was-submitted input:invalid,
+form.was-submitted select:invalid,
+form.was-submitted textarea:invalid {
+    border: 2px solid #e53935 !important;
+}
