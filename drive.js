@@ -29,7 +29,7 @@ const SCOPE = 'https://www.googleapis.com/auth/drive.file';
 // change to appropriate buttons
 const firstLoadButton = document.getElementById('firstLoadButton');
 const loadButton = document.getElementById('loadButton');
-const restoreBtn = document.getElementById('restoreBtn');
+const restoreBtn = document.getElementById('saveButton');
 const statusText = document.getElementById('statusText');
 
 let tokenClient = null;
@@ -226,6 +226,6 @@ function handleRestore() {
 
 
 window.addEventListener('load', initClient);
-firstLoadButton.addEventListener('click', handleBackup);
-loadButton.addEventListener('click', handleBackup);
-restoreBtn.addEventListener('click', handleRestore);
+firstLoadButton.addEventListener('click', handleRestore);
+loadButton.addEventListener('click', handleRestore);
+restoreBtn.addEventListener('click', handleBackup);
