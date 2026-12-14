@@ -1,3 +1,5 @@
+// import { initializePlannerData } from "./drive";
+
 const monthYear =
             document.getElementById("monthYear");
 
@@ -419,8 +421,7 @@ const monthYear =
         const questionnaireBackButton =
             document.querySelector("#questionnaireForm .back-button");
 
-        const firstLoadButton =
-            document.getElementById("firstLoadButton");
+        // const firstLoadButton = document.getElementById("firstLoadButton");
         const questionnaireForm =
             document.getElementById("questionnaireForm");
 
