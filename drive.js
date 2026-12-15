@@ -52,11 +52,11 @@ function initClient() {
     
     alert('snep');
     alert(JSON.stringify({
-    hasWindow: Boolean(window),
-    hasGoogle: Boolean(window.google),
-    hasGoogleAccounts: Boolean(window.google?.accounts),
-    hasGoogleOauth2: Boolean(window.google?.accounts?.oauth2),
-}));
+        hasWindow: Boolean(window),
+        hasGoogle: Boolean(window.google),
+        hasGoogleAccounts: Boolean(window.google?.accounts),
+        hasGoogleOauth2: Boolean(window.google?.accounts?.oauth2),
+    }));
     if (!CLIENT_ID || !window.google?.accounts?.oauth2 || tokenClient) return;
                 alert('hehe');
 
