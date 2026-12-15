@@ -49,16 +49,7 @@ function setBusy(isBusy) {
 }
 
 function initClient() {
-    
-    alert('snep');
-    alert(JSON.stringify({
-        hasWindow: Boolean(window),
-        hasGoogle: Boolean(window.google),
-        hasGoogleAccounts: Boolean(window.google?.accounts),
-        hasGoogleOauth2: Boolean(window.google?.accounts?.oauth2),
-    }));
     if (!CLIENT_ID || !window.google?.accounts?.oauth2 || tokenClient) return;
-                alert('hehe');
 
     tokenClient = window.google.accounts.oauth2.initTokenClient({
         client_id: CLIENT_ID,
@@ -66,7 +57,7 @@ function initClient() {
         callback: async (res) => {
             if (res.error || !res.access_token) {
                 // setStatus(`Auth failed: ${res.error || 'No access token'}`);
-                alert(`Auth failed: ${res.error || 'No access token'}`);
+                console.log(`Auth failed: ${res.error || 'No access token'}`);
                 setBusy(false);
                 return;
             }
@@ -78,7 +69,7 @@ function initClient() {
                 try {
                     await action(res.access_token);
                 } catch (err) {
-                    alert(err instanceof Error ? err.message : 'Drive operation failed');
+                    console.log(err instanceof Error ? err.message : 'Drive operation failed');
                     // setStatus(err instanceof Error ? err.message : 'Drive operation failed');
                 } finally {
                     setBusy(false);
@@ -92,13 +83,13 @@ function runWithDriveToken(action) {
     initClient();
     if (!tokenClient) {
         // setStatus('Google sign-in script not ready yet.');
-        alert('Google sign-in script not ready yet.');
+        console.log('Google sign-in script not ready yet.');
         return;
     }
 
     setBusy(true);
     // setStatus('Waiting for Google Drive permission...');
-        alert('Waiting for Google Drive permission...');
+        console.log('Waiting for Google Drive permission...');
     pendingAction = action;
     tokenClient.requestAccessToken({ prompt: '' });
 }
@@ -118,7 +109,7 @@ async function findBackupFileId(token) {
 function handleBackup() {
     runWithDriveToken(async (token) => {
         // setStatus('Saving backup to Google Drive...');
-        alert('Saving backup to Google Drive...');
+        console.log('Saving backup to Google Drive...');
         const payload = JSON.stringify(
             plannerData,
             null,
@@ -170,77 +161,77 @@ function handleBackup() {
         }
 
         // setStatus('Backup saved to Google Drive.');
-        alert('Backup saved to Google Drive.');
+        console.log('Backup saved to Google Drive.');
     });
 }
 
 function handleRestore() {
-    // runWithDriveToken(async (token) => {
-    //     // setStatus('Looking for backup in Google Drive...');
-    //     const fileId = await findBackupFileId(token);
-    //     if (!fileId) {
-    //         // setStatus('No backup file found in Google Drive.');
-    //         return;
-    //     }
+    runWithDriveToken(async (token) => {
+        // setStatus('Looking for backup in Google Drive...');
+        const fileId = await findBackupFileId(token);
+        if (!fileId) {
+            // setStatus('No backup file found in Google Drive.');
+            return;
+        }
 
-    //     const res = await fetch(
-    //         `https://www.googleapis.com/drive/v3/files/${fileId}?alt=media`,
-    //         { headers: { Authorization: `Bearer ${token}` } }
-    //     );
-    //     if (!res.ok) throw new Error('Failed to download backup file');
+        const res = await fetch(
+            `https://www.googleapis.com/drive/v3/files/${fileId}?alt=media`,
+            { headers: { Authorization: `Bearer ${token}` } }
+        );
+        if (!res.ok) throw new Error('Failed to download backup file');
 
-    //     const restoredData = await res.json(); 
-    //     try {
+        const restoredData = await res.json(); 
+        try {
 
-    //         plannerData = restoredData;
+            plannerData = restoredData;
 
-    //         if (
-    //             !Array.isArray(
-    //                 plannerData.timeslots
-    //             )
-    //         ) {
-    //             plannerData.timeslots = [];
-    //         }
+            if (
+                !Array.isArray(
+                    plannerData.timeslots
+                )
+            ) {
+                plannerData.timeslots = [];
+            }
 
-    //         if (
-    //             plannerData.name
-    //         ) {
-    //             document.getElementById(
-    //                     "homeHeading"
-    //                 )
-    //                 .textContent = `Welcome, ${plannerData.name}!`;
-    //         }
+            if (
+                plannerData.name
+            ) {
+                document.getElementById(
+                        "homeHeading"
+                    )
+                    .textContent = `Welcome, ${plannerData.name}!`;
+            }
 
-    //         document.getElementById(
-    //                 "firstTimeScreen"
-    //             )
-    //             .style.display = "none";
+            document.getElementById(
+                    "firstTimeScreen"
+                )
+                .style.display = "none";
 
-    //         document.getElementById(
-    //                 "questionnaireScreen"
-    //             )
-    //             .style.display = "none";
+            document.getElementById(
+                    "questionnaireScreen"
+                )
+                .style.display = "none";
 
-    //         document.getElementById(
-    //                 "homeScreen"
-    //             )
-    //             .style.display = "flex";
+            document.getElementById(
+                    "homeScreen"
+                )
+                .style.display = "flex";
 
-    //         document.getElementById("topbar").style.display = "flex";
+            document.getElementById("topbar").style.display = "flex";
 
-    //         renderCalendar();
+            renderCalendar();
 
-    //     } catch (error) {
-    //         alert(
-    //             "Invalid JSON file."
-    //         );
-    //         console.error(error);
-    //     }
-    // })
+        } catch (error) {
+            console.log(
+                "Invalid JSON file."
+            );
+            console.error(error);
+        }
+    })
 };
 
 
 window.addEventListener('load', initClient);
-firstLoadButton.addEventListener('click', handleBackup);
+firstLoadButton.addEventListener('click', handleRestore);
 loadButton.addEventListener('click', handleRestore);
 restoreBtn.addEventListener('click', handleBackup);
