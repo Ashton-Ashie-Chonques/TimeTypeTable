@@ -89,7 +89,7 @@ function runWithDriveToken(action) {
 
     setBusy(true);
     // setStatus('Waiting for Google Drive permission...');
-        console.log('Waiting for Google Drive permission...');
+    console.log('Waiting for Google Drive permission...');
     pendingAction = action;
     tokenClient.requestAccessToken({ prompt: '' });
 }
@@ -168,9 +168,11 @@ function handleBackup() {
 function handleRestore() {
     runWithDriveToken(async (token) => {
         // setStatus('Looking for backup in Google Drive...');
+        console.log('Looking for backup in Google Drive...');
         const fileId = await findBackupFileId(token);
         if (!fileId) {
             // setStatus('No backup file found in Google Drive.');
+            console.log('No backup file found in Google Drive.');
             return;
         }
 
@@ -222,7 +224,7 @@ function handleRestore() {
             renderCalendar();
 
         } catch (error) {
-            console.log(
+            alert(
                 "Invalid JSON file."
             );
             console.error(error);
